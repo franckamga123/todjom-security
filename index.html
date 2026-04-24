@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TODJOM SYSTEM CONTROL | Premium Security Ecosystem</title>
+    <meta name="description" content="Plateforme de gestion multi-tenant pour agences de sécurité.">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap">
+    <link rel="stylesheet" href="styles.css">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="dashboard-layout">
+        <!-- Sidebar -->
+        <aside class="sidebar glass">
+            <div class="brand-logo">
+                <div class="logo-box">T</div>
+                <div>
+                    <h2 style="font-size: 1.1rem; font-weight: 900; letter-spacing: -0.5px;">TODJOM</h2>
+                    <p class="kpi-label" style="font-size: 0.6rem; color: var(--primary);">SYSTEM v3.5</p>
+                </div>
+            </div>
+
+            <nav style="margin-top: 1rem; display: flex; flex-direction: column; gap: 0.5rem;">
+                <a href="#" class="nav-link active">
+                    <span class="material-symbols-outlined">dashboard</span>
+                    Tableau de Bord
+                </a>
+                <a href="#" class="nav-link">
+                    <span class="material-symbols-outlined">corporate_fare</span>
+                    Agences Partenaires
+                </a>
+                <a href="#" class="nav-link">
+                    <span class="material-symbols-outlined">payments</span>
+                    Flux Financiers
+                </a>
+                <a href="#" class="nav-link">
+                    <span class="material-symbols-outlined">security</span>
+                    Rôles & Accès
+                </a>
+                <a href="#" class="nav-link">
+                    <span class="material-symbols-outlined">analytics</span>
+                    Logs & Audit
+                </a>
+            </nav>
+
+            <div class="glass" style="margin-top: auto; padding: 1rem; border-color: rgba(247, 198, 0, 0.2);">
+                <p class="kpi-label" style="color: var(--accent-yellow);">Maintenance Serveur</p>
+                <div style="display: flex; align-items: center; gap: 0.5rem; margin-top: 0.5rem;">
+                    <div style="width: 8px; height: 8px; border-radius: 50%; background: #4ade80;" class="pulse"></div>
+                    <span style="font-size: 0.75rem; font-weight: 600;">Système Nominal</span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+                <div>
+                    <h1 style="font-size: 2rem; font-weight: 900; margin-bottom: 0.2rem;">Système de Contrôle Central</h1>
+                    <p class="kpi-label">Gestion des Administrateurs & Abonnements</p>
+                </div>
+                <button class="btn btn-primary" onclick="openModal()">
+                    <span class="material-symbols-outlined" style="vertical-align: middle; font-size: 1.2rem; margin-right: 5px;">add_business</span>
+                    Nouvelle Agence
+                </button>
+            </header>
+
+            <!-- KPI Row -->
+            <div class="kpi-grid">
+                <div class="kpi-card glass">
+                    <p class="kpi-label">Agences Actives</p>
+                    <h3 id="activeAgenciesCount">08</h3>
+                    <div style="font-size: 0.7rem; color: #4ade80;">+12.5% ce mois</div>
+                </div>
+                <div class="kpi-card glass">
+                    <p class="kpi-label">Utilisateurs Totaux</p>
+                    <h3 id="totalUsersCount">1,452</h3>
+                    <div style="width: 100%; height: 4px; background: rgba(255,255,255,0.1); border-radius: 2px; margin-top: 0.5rem;">
+                        <div style="width: 72%; height: 100%; background: var(--primary); border-radius: 2px;"></div>
+                    </div>
+                </div>
+                <div class="kpi-card glass">
+                    <p class="kpi-label">Alerte Abonnements</p>
+                    <h3 style="color: var(--emergency-red);">03</h3>
+                    <div style="font-size: 0.7rem; color: var(--text-dim);">Expiration < 48h</div>
+                </div>
+            </div>
+
+            <!-- Agency Grid -->
+            <h2 style="font-size: 1.2rem; font-weight: 800; margin-bottom: 1.5rem; display: flex; align-items: center; gap: 0.5rem;">
+                <span class="material-symbols-outlined text-primary">hub</span>
+                Répertoire des Administrations
+            </h2>
+            <div class="agency-list" id="agencyContainer">
+                <!-- Static Example: Africob -->
+                <div class="agency-card glass">
+                    <div class="agency-header">
+                        <div class="agency-logo">
+                            <i class="fas fa-shield-halved fa-2xl" style="color: var(--primary);"></i>
+                        </div>
+                        <span class="badge badge-active">Actif</span>
+                    </div>
+                    <div>
+                        <h3 style="font-size: 1.2rem; font-weight: 800; margin-bottom: 0.2rem;">Africob Protection</h3>
+                        <p class="kpi-label" style="font-size: 0.65rem;">Admin ID: AD-9923</p>
+                    </div>
+                    
+                    <div style="font-size: 0.85rem; color: var(--text-dim);">
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 0.3rem;">
+                            <span>Utilisateurs</span>
+                            <span style="color: white; font-weight: bold;">84 / 100</span>
+                        </div>
+                        <div style="width: 100%; height: 6px; background: rgba(0,0,0,0.3); border-radius: 3px; overflow: hidden;">
+                            <div style="width: 84%; height: 100%; background: var(--primary);"></div>
+                        </div>
+                    </div>
+
+                    <div class="timer-box">
+                        <span class="material-symbols-outlined" style="font-size: 1.2rem;">hourglass_empty</span>
+                        <span class="countdown-timer">12j 04h 55m</span>
+                    </div>
+
+                    <div style="display: flex; gap: 0.8rem; margin-top: 0.5rem;">
+                        <button class="btn btn-primary" style="flex: 1; font-size: 0.65rem;">Gérer</button>
+                        <button class="btn glass" style="flex: 1; font-size: 0.65rem; border: 1px solid rgba(255,255,255,0.1);">Logs</button>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Modal -->
+    <div class="modal-overlay" id="adminModal">
+        <div class="modal-content glass">
+            <h2 style="font-size: 1.5rem; font-weight: 900; margin-bottom: 1.5rem;">Configurer une Administration</h2>
+            <form id="createAgencyForm">
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;">
+                    <div class="form-group">
+                        <label>Nom de l'Administration</label>
+                        <input type="text" id="agencyName" placeholder="Ex: SNSS Security" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Administrateur Référent</label>
+                        <input type="text" id="adminName" placeholder="Nom du responsable" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Logo de l'Agence</label>
+                    <div style="display: flex; gap: 1rem; align-items: center;">
+                        <div class="agency-logo" style="width: 60px; height: 60px; border: 2px dashed rgba(255,255,255,0.2);">
+                            <span class="material-symbols-outlined" style="color: var(--text-dim);">image</span>
+                        </div>
+                        <input type="file" id="agencyLogo" style="padding: 0.5rem; font-size: 0.8rem;">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Quota d'Utilisateurs (Nombre de comptes autorisés)</label>
+                    <input type="number" id="userQuota" value="50" min="1" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Rôles & Modules à Déployer</label>
+                    <div class="role-grid">
+                        <label class="role-tag"><input type="checkbox" checked value="DG"> DG (Direction Générale)</label>
+                        <label class="role-tag"><input type="checkbox" checked value="DAF"> DAF (Finance)</label>
+                        <label class="role-tag"><input type="checkbox" checked value="DO"> DO (Opérations)</label>
+                        <label class="role-tag"><input type="checkbox" checked value="DEX"> DEX (Exploitation)</label>
+                        <label class="role-tag"><input type="checkbox" checked value="DT"> DT (Technique)</label>
+                        <label class="role-tag"><input type="checkbox" checked value="Assistant"> Assistant de Direction</label>
+                        <label class="role-tag"><input type="checkbox" value="DRH"> DRH (Ressources Humaines)</label>
+                        <label class="role-tag"><input type="checkbox" value="Logistique"> Logistique / Flotte</label>
+                        <label class="role-tag"><input type="checkbox" value="Store"> Magasin / Stocks</label>
+                        <label class="role-tag"><input type="checkbox" value="Controller"> Contrôleur Terrain</label>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Durée de l'Abonnement Initial (Jours)</label>
+                    <input type="number" id="subDuration" value="30" min="1">
+                </div>
+
+                <div style="display: flex; justify-content: flex-end; gap: 1rem; margin-top: 2rem;">
+                    <button type="button" class="btn glass" onclick="closeModal()">Annuler</button>
+                    <button type="submit" class="btn btn-primary">Générer le Système Agence</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="main.js"></script>
+</body>
+</html>

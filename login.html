@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ACCÈS SÉCURISÉ | Todjom Security</title>
+    <meta name="description" content="Portail d'authentification sécurisé JWT — Plateforme TODJOM Security.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            background: radial-gradient(circle at 20% 20%, rgba(37,244,89,0.08), transparent 45%),
+                        radial-gradient(circle at 80% 80%, rgba(225,29,72,0.04), transparent 45%),
+                        radial-gradient(circle at 50% 50%, rgba(37,244,89,0.02), transparent 60%),
+                        var(--bg-dark);
+            overflow: hidden;
+            font-family: 'Public Sans', sans-serif;
+        }
+
+        /* ── Animated Grid Background ── */
+        .grid-bg {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-image: 
+                linear-gradient(rgba(37,244,89,0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(37,244,89,0.03) 1px, transparent 1px);
+            background-size: 60px 60px;
+            z-index: 0;
+            animation: gridPulse 8s ease-in-out infinite;
+        }
+
+        @keyframes gridPulse {
+            0%, 100% { opacity: 0.4; }
+            50% { opacity: 1; }
+        }
+
+        /* ── Ambient Rings ── */
+        .ambient-ring {
+            position: fixed;
+            border-radius: 50%;
+            border: 1px solid rgba(37, 244, 89, 0.04);
+            z-index: 1;
+            pointer-events: none;
+        }
+        .ring-1 { width: 500px; height: 500px; top: 50%; left: 50%; transform: translate(-50%, -50%); animation: ringExpand 6s ease-in-out infinite; }
+        .ring-2 { width: 700px; height: 700px; top: 50%; left: 50%; transform: translate(-50%, -50%); animation: ringExpand 6s ease-in-out infinite 1s; border-color: rgba(37, 244, 89, 0.025); }
+        .ring-3 { width: 900px; height: 900px; top: 50%; left: 50%; transform: translate(-50%, -50%); animation: ringExpand 6s ease-in-out infinite 2s; border-color: rgba(37, 244, 89, 0.015); }
+
+        @keyframes ringExpand {
+            0%, 100% { transform: translate(-50%, -50%) scale(1); opacity: 0.5; }
+            50% { transform: translate(-50%, -50%) scale(1.05); opacity: 1; }
+        }
+
+        /* ── Floating Particles ── */
+        .particle {
+            position: fixed;
+            width: 3px;
+            height: 3px;
+            background: var(--primary);
+            border-radius: 50%;
+            opacity: 0;
+            z-index: 1;
+            pointer-events: none;
+            animation: floatParticle 12s linear infinite;
+        }
+        .particle:nth-child(4) { left: 10%; animation-delay: 0s; animation-duration: 14s; }
+        .particle:nth-child(5) { left: 25%; animation-delay: 2s; animation-duration: 10s; }
+        .particle:nth-child(6) { left: 45%; animation-delay: 4s; animation-duration: 16s; }
+        .particle:nth-child(7) { left: 65%; animation-delay: 1s; animation-duration: 11s; }
+        .particle:nth-child(8) { left: 80%; animation-delay: 3s; animation-duration: 13s; }
+        .particle:nth-child(9) { left: 92%; animation-delay: 5s; animation-duration: 15s; }
+
+        @keyframes floatParticle {
+            0% { bottom: -10px; opacity: 0; }
+            10% { opacity: 0.6; }
+            90% { opacity: 0.3; }
+            100% { bottom: 110vh; opacity: 0; }
+        }
+
+        /* ── Login Card ── */
+        .login-card {
+            width: 100%;
+            max-width: 440px;
+            padding: 3rem 2.5rem;
+            position: relative;
+            z-index: 10;
+            background: rgba(10, 15, 10, 0.6);
+            backdrop-filter: blur(25px);
+            -webkit-backdrop-filter: blur(25px);
+            border: 1px solid rgba(37, 244, 89, 0.12);
+            border-radius: 24px;
+            box-shadow: 0 30px 80px rgba(0,0,0,0.5), 0 0 60px rgba(37, 244, 89, 0.05);
+            animation: cardEntry 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        @keyframes cardEntry {
+            from { opacity: 0; transform: translateY(30px) scale(0.96); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        /* ── Logo ── */
+        .auth-logo {
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 1.5rem auto;
+            background: linear-gradient(135deg, rgba(37, 244, 89, 0.15), rgba(37, 244, 89, 0.05));
+            border: 1px solid rgba(37, 244, 89, 0.25);
+            border-radius: 22px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 0 40px rgba(37, 244, 89, 0.15), inset 0 0 20px rgba(37, 244, 89, 0.05);
+            animation: logoPulse 3s ease-in-out infinite;
+        }
+
+        @keyframes logoPulse {
+            0%, 100% { box-shadow: 0 0 40px rgba(37, 244, 89, 0.15), inset 0 0 20px rgba(37, 244, 89, 0.05); }
+            50% { box-shadow: 0 0 60px rgba(37, 244, 89, 0.25), inset 0 0 30px rgba(37, 244, 89, 0.1); }
+        }
+
+        .auth-logo .material-symbols-outlined {
+            font-size: 2.8rem;
+            color: var(--primary);
+            filter: drop-shadow(0 0 8px rgba(37, 244, 89, 0.4));
+        }
+
+        /* ── Titles ── */
+        .auth-title {
+            font-size: 1.6rem;
+            font-weight: 900;
+            text-align: center;
+            color: white;
+            margin-bottom: 0.3rem;
+            letter-spacing: -0.5px;
+        }
+
+        .auth-subtitle {
+            font-size: 0.75rem;
+            color: rgba(255,255,255,0.35);
+            text-align: center;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            margin-bottom: 2rem;
+        }
+
+        /* ── Classification Badge ── */
+        .classification-badge {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            margin: 0 auto 2rem auto;
+            width: fit-content;
+            background: rgba(225, 29, 72, 0.1);
+            border: 1px solid rgba(225, 29, 72, 0.3);
+            border-radius: 8px;
+            font-size: 0.65rem;
+            font-weight: 700;
+            color: var(--emergency-red);
+            letter-spacing: 2px;
+            animation: badgeBlink 4s ease-in-out infinite;
+        }
+
+        @keyframes badgeBlink {
+            0%, 90%, 100% { opacity: 1; }
+            95% { opacity: 0.5; }
+        }
+
+        /* ── Input Groups ── */
+        .auth-input-group {
+            position: relative;
+            margin-bottom: 1.5rem;
+        }
+
+        .auth-input-group label {
+            display: block;
+            font-size: 0.7rem;
+            font-weight: 600;
+            color: rgba(255,255,255,0.45);
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            margin-bottom: 0.5rem;
+        }
+
+        .auth-input {
+            width: 100%;
+            background: rgba(0, 0, 0, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            color: white;
+            padding: 1rem 1rem 1rem 3.2rem;
+            border-radius: 14px;
+            font-size: 0.95rem;
+            font-family: 'Public Sans', sans-serif;
+            transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+            letter-spacing: 0.3px;
+        }
+
+        .auth-input::placeholder {
+            color: rgba(255,255,255,0.2);
+        }
+
+        .auth-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            background: rgba(37, 244, 89, 0.04);
+            box-shadow: 0 0 0 4px rgba(37, 244, 89, 0.08), 0 0 20px rgba(37, 244, 89, 0.05);
+        }
+
+        .input-icon {
+            position: absolute;
+            left: 1rem;
+            bottom: 0.95rem;
+            color: rgba(255,255,255,0.25);
+            font-size: 1.2rem;
+            pointer-events: none;
+            transition: color 0.3s ease;
+        }
+
+        .auth-input:focus ~ .input-icon {
+            color: var(--primary);
+        }
+
+        /* ── Error / Success Messages ── */
+        .auth-message {
+            padding: 0.8rem 1rem;
+            border-radius: 10px;
+            font-size: 0.8rem;
+            margin-bottom: 1.2rem;
+            display: none;
+            align-items: center;
+            gap: 0.5rem;
+            animation: messageSlide 0.3s ease-out;
+        }
+
+        @keyframes messageSlide {
+            from { opacity: 0; transform: translateY(-8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .auth-message.error {
+            background: rgba(225, 29, 72, 0.1);
+            border: 1px solid rgba(225, 29, 72, 0.25);
+            color: var(--emergency-red);
+        }
+
+        .auth-message.success {
+            background: rgba(37, 244, 89, 0.1);
+            border: 1px solid rgba(37, 244, 89, 0.25);
+            color: var(--primary);
+        }
+
+        /* ── Submit Button ── */
+        .auth-btn {
+            width: 100%;
+            padding: 1.1rem;
+            background: linear-gradient(135deg, var(--primary), #1ebc45);
+            color: var(--bg-dark);
+            border: none;
+            border-radius: 14px;
+            font-size: 0.95rem;
+            font-weight: 800;
+            font-family: 'Public Sans', sans-serif;
+            cursor: pointer;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            margin-top: 0.5rem;
+        }
+
+        .auth-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px rgba(37, 244, 89, 0.3);
+        }
+
+        .auth-btn:active {
+            transform: translateY(0);
+        }
+
+        .auth-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .auth-btn .btn-loader {
+            display: none;
+        }
+
+        .auth-btn.loading .btn-text { display: none; }
+        .auth-btn.loading .btn-loader {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+        .auth-btn.loading .btn-loader .material-symbols-outlined {
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+
+        /* ── Demo Credentials ── */
+        .demo-panel {
+            margin-top: 2rem;
+            padding: 1.2rem;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255,255,255,0.06);
+            border-radius: 14px;
+        }
+
+        .demo-panel-title {
+            font-size: 0.65rem;
+            font-weight: 700;
+            color: rgba(255,255,255,0.3);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 0.8rem;
+            text-align: center;
+        }
+
+        .demo-cred {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0.6rem 0.8rem;
+            background: rgba(0,0,0,0.2);
+            border-radius: 8px;
+            margin-bottom: 0.5rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border: 1px solid transparent;
+        }
+
+        .demo-cred:last-child { margin-bottom: 0; }
+
+        .demo-cred:hover {
+            background: rgba(37, 244, 89, 0.05);
+            border-color: rgba(37, 244, 89, 0.15);
+        }
+
+        .demo-cred-info {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .demo-cred-email {
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: rgba(255,255,255,0.8);
+            font-family: monospace;
+        }
+
+        .demo-cred-role {
+            font-size: 0.6rem;
+            color: rgba(255,255,255,0.35);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .demo-cred-badge {
+            font-size: 0.55rem;
+            padding: 0.25rem 0.6rem;
+            border-radius: 6px;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .badge-dg { background: rgba(37,244,89,0.15); color: var(--primary); }
+        .badge-do { background: rgba(59,130,246,0.15); color: #3b82f6; }
+        .badge-agent { background: rgba(247,198,0,0.15); color: var(--accent-yellow); }
+
+        /* ── Footer Link ── */
+        .auth-footer {
+            margin-top: 1.5rem;
+            text-align: center;
+        }
+
+        .auth-footer a {
+            color: rgba(255,255,255,0.25);
+            font-size: 0.7rem;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            transition: color 0.2s;
+        }
+
+        .auth-footer a:hover {
+            color: var(--primary);
+        }
+
+        /* ── Token Display ── */
+        .jwt-indicator {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.4rem;
+            font-size: 0.6rem;
+            color: rgba(255,255,255,0.2);
+            margin-top: 1.5rem;
+            letter-spacing: 1px;
+        }
+
+        .jwt-indicator .dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--primary);
+            animation: dotPulse 2s ease-in-out infinite;
+        }
+
+        @keyframes dotPulse {
+            0%, 100% { opacity: 0.3; }
+            50% { opacity: 1; box-shadow: 0 0 6px var(--primary); }
+        }
+
+        /* ── Shake Animation ── */
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20% { transform: translateX(-6px); }
+            40% { transform: translateX(6px); }
+            60% { transform: translateX(-4px); }
+            80% { transform: translateX(4px); }
+        }
+
+        .shake { animation: shake 0.4s ease-in-out; }
+    </style>
+</head>
+<body>
+    <div class="grid-bg"></div>
+    <div class="ambient-ring ring-1"></div>
+    <div class="ambient-ring ring-2"></div>
+    <div class="ambient-ring ring-3"></div>
+    <div class="particle"></div>
+    <div class="particle"></div>
+    <div class="particle"></div>
+    <div class="particle"></div>
+    <div class="particle"></div>
+    <div class="particle"></div>
+
+    <div class="login-card" id="loginCard">
+        <!-- Logo -->
+        <div class="auth-logo">
+            <span class="material-symbols-outlined">shield_lock</span>
+        </div>
+
+        <h1 class="auth-title">Identification Requise</h1>
+        <p class="auth-subtitle">Réseau Chiffré TODJOM</p>
+
+        <div class="classification-badge">
+            <span class="material-symbols-outlined" style="font-size: 0.9rem;">lock</span>
+            ACCÈS CLASSIFIÉ — AUTHENTIFICATION JWT
+        </div>
+
+        <!-- Messages -->
+        <div class="auth-message error" id="authError">
+            <span class="material-symbols-outlined" style="font-size: 1rem;">error</span>
+            <span id="authErrorText">Erreur d'authentification.</span>
+        </div>
+        <div class="auth-message success" id="authSuccess">
+            <span class="material-symbols-outlined" style="font-size: 1rem;">verified</span>
+            <span id="authSuccessText">Accès autorisé.</span>
+        </div>
+
+        <!-- Login Form -->
+        <form id="loginForm" autocomplete="off">
+            <div class="auth-input-group">
+                <label for="authEmail">Identifiant (Email)</label>
+                <input type="email" id="authEmail" class="auth-input" placeholder="commandant@todjom.com" required autocomplete="email">
+                <span class="material-symbols-outlined input-icon">mail</span>
+            </div>
+
+            <div class="auth-input-group">
+                <label for="authPassword">Mot de Passe Sécurisé</label>
+                <input type="password" id="authPassword" class="auth-input" placeholder="••••••••••" required autocomplete="current-password">
+                <span class="material-symbols-outlined input-icon">key</span>
+            </div>
+
+            <button type="submit" class="auth-btn" id="authSubmitBtn">
+                <span class="btn-text">DÉVERROUILLER L'ACCÈS</span>
+                <span class="btn-loader">
+                    <span class="material-symbols-outlined">autorenew</span>
+                    AUTHENTIFICATION EN COURS...
+                </span>
+            </button>
+        </form>
+
+        <!-- Demo Credentials Panel -->
+        <div class="demo-panel">
+            <div class="demo-panel-title">Comptes de Démonstration</div>
+
+            <div class="demo-cred" onclick="fillCredentials('admin@todjom.com', 'Admin@2026')">
+                <div class="demo-cred-info">
+                    <span class="demo-cred-email">admin@todjom.com</span>
+                    <span class="demo-cred-role">Direction Générale</span>
+                </div>
+                <span class="demo-cred-badge badge-dg">TOP SECRET</span>
+            </div>
+
+            <div class="demo-cred" onclick="fillCredentials('ops@todjom.com', 'Ops@2026')">
+                <div class="demo-cred-info">
+                    <span class="demo-cred-email">ops@todjom.com</span>
+                    <span class="demo-cred-role">Directeur Opérations</span>
+                </div>
+                <span class="demo-cred-badge badge-do">SECRET</span>
+            </div>
+
+            <div class="demo-cred" onclick="fillCredentials('agent@todjom.com', 'Agent@2026')">
+                <div class="demo-cred-info">
+                    <span class="demo-cred-email">agent@todjom.com</span>
+                    <span class="demo-cred-role">Agent Terrain</span>
+                </div>
+                <span class="demo-cred-badge badge-agent">CONFIDENTIEL</span>
+            </div>
+        </div>
+
+        <!-- JWT Indicator -->
+        <div class="jwt-indicator">
+            <span class="dot"></span>
+            PROTOCOLE JWT / BCRYPT-12 / HMAC-SHA256
+        </div>
+
+        <!-- Footer -->
+        <div class="auth-footer">
+            <a href="index.html">
+                <span class="material-symbols-outlined" style="font-size: 0.9rem;">admin_panel_settings</span>
+                Console Super Administrateur (Root)
+            </a>
+        </div>
+    </div>
+
+    <script src="login.js"></script>
+</body>
+</html>

@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AGENCY CONTROL PANEL | Todjom Ecosystem</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap">
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- PDF Generation & Charts Libraries -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div class="dashboard-layout">
+        <!-- Agency Sidebar -->
+        <aside class="sidebar glass">
+            <div class="brand-logo">
+                <div id="agencyLogoPreview" class="logo-box">A</div>
+                <div>
+                    <h2 id="agencyNameTitle" style="font-size: 1.1rem; font-weight: 900; letter-spacing: -0.5px;">AGENCY NAME</h2>
+                    <p class="kpi-label" style="font-size: 0.6rem; color: var(--accent-yellow);">ADMIN PANEL</p>
+                </div>
+            </div>
+
+            <nav style="margin-top: 1rem; display: flex; flex-direction: column; gap: 0.5rem;" id="roleNav">
+                <a href="#" class="nav-link active" onclick="showView('overview', this)">
+                    <span class="material-symbols-outlined">dashboard</span>
+                    Aperçu Général
+                </a>
+                <a href="#" class="nav-link" onclick="showView('dg', this)">
+                    <span class="material-symbols-outlined">visibility</span>
+                    Supervision DG
+                </a>
+                <a href="#" class="nav-link" onclick="showView('team', this)">
+                    <span class="material-symbols-outlined">admin_panel_settings</span>
+                    Administration
+                </a>
+                <a href="#" class="nav-link" onclick="showView('rh', this)">
+                    <span class="material-symbols-outlined">badge</span>
+                    Ressources Humaines
+                </a>
+                <a href="#" class="nav-link" onclick="showView('logistique', this)">
+                    <span class="material-symbols-outlined">local_shipping</span>
+                    Logistique & Parc
+                </a>
+                <a href="#" class="nav-link" onclick="showView('ops', this)">
+                    <span class="material-symbols-outlined">radar</span>
+                    Opérations & Patrouilles
+                </a>
+                <a href="#" class="nav-link" onclick="showView('vehicles', this)">
+                    <span class="material-symbols-outlined">directions_car</span>
+                    Flotte & Véhicules
+                </a>
+                <a href="#" class="nav-link" onclick="showView('cctv', this)">
+                    <span class="material-symbols-outlined">videocam</span>
+                    Surveillance CCTV
+                </a>
+                <a href="#" class="nav-link" onclick="showView('biometrics', this)">
+                    <span class="material-symbols-outlined">fingerprint</span>
+                    Accès Biométrique
+                </a>
+                <a href="#" class="nav-link" onclick="showView('daf', this)">
+                    <span class="material-symbols-outlined">account_balance</span>
+                    Finances & DAF
+                </a>
+            </nav>
+
+            <div style="margin-top: auto; display: flex; flex-direction: column; gap: 0.5rem;">
+                <button class="btn glass" style="width: 100%; border-color: rgba(225, 29, 72, 0.3); color: var(--emergency-red);" onclick="agency.logout()">
+                    <span class="material-symbols-outlined" style="font-size: 1rem; vertical-align: middle;">logout</span>
+                    Déconnexion
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+                <div>
+                    <h1 id="viewTitle">Tableau de Bord Agence</h1>
+                    <p class="kpi-label" id="viewSubtitle">Intelligence Opérationnelle Isolée</p>
+                </div>
+                <div style="display: flex; gap: 1rem; align-items: center;">
+                    <!-- JWT Security Badge -->
+                    <div id="jwtBadge" class="glass" style="padding: 0.5rem 1rem; border-radius: 10px; display: flex; align-items: center; gap: 0.6rem; border: 1px solid rgba(37,244,89,0.15); font-size: 0.7rem;">
+                        <div style="width: 8px; height: 8px; border-radius: 50%; background: var(--primary); animation: pulse 2s infinite;"></div>
+                        <div style="display: flex; flex-direction: column;">
+                            <span style="font-weight: 700; color: var(--primary); letter-spacing: 1px;" id="jwtClearance">SESSION JWT</span>
+                            <span style="color: var(--text-dim); font-size: 0.6rem;" id="jwtUserDisplay">Chargement...</span>
+                        </div>
+                        <span class="material-symbols-outlined" style="font-size: 1rem; color: var(--primary);">verified_user</span>
+                    </div>
+                    <div class="timer-box" id="agencyTimer">
+                        <span class="material-symbols-outlined">timer</span>
+                        <span>00j 00h 00m</span>
+                    </div>
+                </div>
+            </header>
+
+            <!-- View: Overview -->
+            <div id="view-overview" class="view">
+                <div class="kpi-grid">
+                    <div class="kpi-card glass">
+                        <p class="kpi-label">Effectif Total</p>
+                        <h3 id="memberCount">0</h3>
+                        <p style="font-size: 0.7rem; color: var(--text-dim);">Sur un quota de <span id="quotaLimit">0</span></p>
+                    </div>
+                    <div class="kpi-card glass">
+                        <p class="kpi-label">Missions en Cours</p>
+                        <h3>12</h3>
+                        <p style="font-size: 0.7rem; color: #4ade80;">Opérationnel</p>
+                    </div>
+                    <div class="kpi-card glass">
+                        <p class="kpi-label">Alertes Système</p>
+                        <h3 style="color: var(--emergency-red);">01</h3>
+                        <p style="font-size: 0.7rem; color: var(--text-dim);">Maintenance requise</p>
+                    </div>
+                </div>
+
+                <div class="glass" style="padding: 2rem; margin-top: 2rem;">
+                    <h2 style="font-size: 1.2rem; font-weight: 800; margin-bottom: 1.5rem;">Modules Activés</h2>
+                    <div class="role-grid" id="activeModulesGrid">
+                        <!-- Modules will be injected here -->
+                    </div>
+                </div>
+
+                <div class="glass" style="padding: 2rem; margin-top: 2rem;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+                        <h2 style="font-size: 1.2rem; font-weight: 800;">
+                            <span class="material-symbols-outlined" style="vertical-align: middle; color: var(--accent-yellow);">history</span> 
+                            Journal d'Audit Sécurisé (Logs)
+                        </h2>
+                        <button class="btn glass" onclick="agency.clearAuditLogs()" style="padding: 0.4rem 0.8rem; font-size: 0.7rem;">
+                            Purger
+                        </button>
+                    </div>
+                    <div style="max-height: 250px; overflow-y: auto; background: rgba(0,0,0,0.3); border-radius: var(--radius-sm); padding: 1rem;" id="auditLogsContainer">
+                        <!-- Logs will be injected here -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- View: Team Management -->
+            <div id="view-team" class="view" style="display: none;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+                    <h2 style="font-size: 1.2rem; font-weight: 800;">Membres de l'Organisation</h2>
+                    <button class="btn btn-primary" onclick="openMemberModal()">
+                        <span class="material-symbols-outlined" style="vertical-align: middle; font-size: 1.2rem;">person_add</span>
+                        Ajouter un Membre
+                    </button>
+                </div>
+
+                <div class="glass" style="overflow: hidden;">
+                    <table style="width: 100%; border-collapse: collapse; text-align: left;">
+                        <thead style="background: rgba(0,0,0,0.2); border-bottom: 1px solid rgba(255,255,255,0.1);">
+                            <tr>
+                                <th style="padding: 1rem; font-size: 0.7rem; text-transform: uppercase;">Nom / ID</th>
+                                <th style="padding: 1rem; font-size: 0.7rem; text-transform: uppercase;">Rôle / Module</th>
+                                <th style="padding: 1rem; font-size: 0.7rem; text-transform: uppercase;">Statut</th>
+                                <th style="padding: 1rem; font-size: 0.7rem; text-transform: uppercase; text-align: right;">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="memberTableBody">
+                            <!-- Members injected here -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- View: DG Supervision -->
+            <div id="view-dg" class="view" style="display: none;">
+                <h2 style="font-size: 1.5rem; font-weight: 900; margin-bottom: 1rem; color: var(--primary);">Vue d'Ensemble Exécutive (DG)</h2>
+                <div class="kpi-grid">
+                    <div class="kpi-card glass" style="border-left: 3px solid var(--primary);">
+                        <p class="kpi-label">Chiffre d'Affaires Mensuel</p>
+                        <h3>14.5M FCFA</h3>
+                        <p style="font-size: 0.7rem; color: #4ade80;">+12% par rapport au mois dernier</p>
+                    </div>
+                    <div class="kpi-card glass" style="border-left: 3px solid var(--accent-yellow);">
+                        <p class="kpi-label">Taux de Satisfaction Client</p>
+                        <h3>94%</h3>
+                        <p style="font-size: 0.7rem; color: var(--text-dim);">Basé sur 45 avis récents</p>
+                    </div>
+                    <div class="kpi-card glass" style="border-left: 3px solid var(--emergency-red);">
+                        <p class="kpi-label">Incidents Critiques (24h)</p>
+                        <h3 style="color: var(--emergency-red);">02</h3>
+                        <p style="font-size: 0.7rem; color: var(--text-dim);">En attente de résolution</p>
+                    </div>
+                </div>
+                <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 1.5rem; margin-top: 1.5rem;">
+                    <div class="glass" style="padding: 1.5rem;">
+                        <h3 style="font-size: 1rem; font-weight: 700; margin-bottom: 1rem;">Évolution des Revenus & Incidents</h3>
+                        <canvas id="dgChart" height="100"></canvas>
+                    </div>
+                    <div class="glass" style="padding: 1.5rem;">
+                        <h3 style="font-size: 1rem; font-weight: 700; margin-bottom: 1rem;">Directives Stratégiques</h3>
+                        <textarea class="form-group" style="width: 100%; height: 80px; background: rgba(0,0,0,0.2); border: 1px solid rgba(255,255,255,0.1); color: white; padding: 1rem; border-radius: 8px;" placeholder="Émettre une nouvelle note..."></textarea>
+                        <div style="text-align: right; margin-top: 0.5rem;">
+                            <button class="btn btn-primary" style="font-size: 0.8rem;">Publier</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- View: Ressources Humaines (RH) -->
+            <div id="view-rh" class="view" style="display: none;">
+                <h2 style="font-size: 1.5rem; font-weight: 900; margin-bottom: 1rem; color: var(--primary);">Département Ressources Humaines</h2>
+                <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 1.5rem;">
+                    <div class="glass" style="padding: 1.5rem;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                            <h3 style="font-size: 1rem; font-weight: 700;">Effectifs (Agents de Sécurité)</h3>
+                            <button class="btn btn-primary" style="font-size: 0.8rem;" onclick="agency.openAgentModal()">+ Recruter</button>
+                        </div>
+                        <ul id="agentList" style="list-style: none; padding: 0; display: flex; flex-direction: column; gap: 0.8rem; max-height: 300px; overflow-y: auto;">
+                            <!-- Agents will be injected here -->
+                        </ul>
+                    </div>
+                    <div class="kpi-card glass" style="display: flex; flex-direction: column; justify-content: center;">
+                        <p class="kpi-label">Demandes de Congés</p>
+                        <h3 style="color: var(--accent-yellow);">08</h3>
+                        <button class="btn glass" style="margin-top: 1rem;">Gérer les absences</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- View: Logistique & Parc Auto -->
+            <div id="view-logistique" class="view" style="display: none;">
+                <h2 style="font-size: 1.5rem; font-weight: 900; margin-bottom: 1rem; color: var(--primary);">Hub Logistique & Parc Automobile</h2>
+                <div class="kpi-grid" style="margin-bottom: 1.5rem;">
+                    <div class="kpi-card glass">
+                        <p class="kpi-label">Véhicules Opérationnels</p>
+                        <h3>14<span style="font-size: 1rem; color: var(--text-dim);">/18</span></h3>
+                    </div>
+                    <div class="kpi-card glass">
+                        <p class="kpi-label">Alertes Stock</p>
+                        <h3 style="color: var(--accent-yellow);">06</h3>
+                    </div>
+                </div>
+                <div class="glass" style="padding: 1.5rem;">
+                    <h3 style="font-size: 1rem; font-weight: 700; margin-bottom: 1rem;">État du Stock Critique</h3>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                        <div style="background: rgba(255,255,255,0.05); padding: 1rem; border-radius: 8px;">
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                                <span style="font-size: 0.8rem; font-weight: bold;">Gilets Pare-balles</span>
+                                <span style="font-size: 0.8rem; color: var(--emergency-red);">8 / 15</span>
+                            </div>
+                            <div style="width: 100%; height: 6px; background: rgba(0,0,0,0.5); border-radius: 3px;">
+                                <div style="width: 53%; height: 100%; background: var(--emergency-red); border-radius: 3px;"></div>
+                            </div>
+                        </div>
+                        <div style="background: rgba(255,255,255,0.05); padding: 1rem; border-radius: 8px;">
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                                <span style="font-size: 0.8rem; font-weight: bold;">Radios VHF</span>
+                                <span style="font-size: 0.8rem; color: var(--accent-yellow);">42 / 100</span>
+                            </div>
+                            <div style="width: 100%; height: 6px; background: rgba(0,0,0,0.5); border-radius: 3px;">
+                                <div style="width: 42%; height: 100%; background: var(--accent-yellow); border-radius: 3px;"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- View: Opérations & Patrouilles -->
+            <div id="view-ops" class="view" style="display: none;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                    <h2 style="font-size: 1.5rem; font-weight: 900; color: var(--primary);">Centre de Contrôle des Opérations</h2>
+                    <div style="display: flex; gap: 1rem;">
+                        <button class="btn btn-primary" style="font-size: 0.8rem;" onclick="agency.generatePDFReport()">
+                            <span class="material-symbols-outlined" style="vertical-align: middle; font-size: 1rem;">picture_as_pdf</span> Générer Rapport
+                        </button>
+                        <button class="btn btn-danger" style="font-size: 0.8rem; animation: pulse 2s infinite;" onclick="agency.triggerLockdown()">
+                            <span class="material-symbols-outlined" style="vertical-align: middle; font-size: 1rem;">warning</span> ALERTE ROUGE
+                        </button>
+                    </div>
+                </div>
+
+                <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 1.5rem; margin-bottom: 1.5rem;">
+                    <div class="glass" style="padding: 1.5rem;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                            <h3 style="font-size: 1rem; font-weight: 700;">Carte Tactique (Live)</h3>
+                            <div style="display: flex; gap: 0.5rem;">
+                                <button class="btn glass" style="font-size: 0.7rem; padding: 0.3rem 0.6rem;" onclick="agency.toggleMapMode('night')">Mode Nuit</button>
+                                <button class="btn glass" style="font-size: 0.7rem; padding: 0.3rem 0.6rem;" onclick="agency.toggleMapMode('thermal')">Thermique</button>
+                            </div>
+                        </div>
+                        <div class="tactical-map" id="tacticalMap">
+                            <div class="map-radar"></div>
+                            <!-- Alpha Unit -->
+                            <div class="map-blip" style="top: 30%; left: 40%;">
+                                <div class="blip-label">ALPHA</div>
+                            </div>
+                            <!-- Bravo Unit -->
+                            <div class="map-blip warning" style="top: 60%; left: 70%;">
+                                <div class="blip-label">BRAVO</div>
+                            </div>
+                            <!-- Incident -->
+                            <div class="map-blip danger pulse" style="top: 45%; left: 55%;" id="incidentBlip">
+                                <div class="blip-label" style="background: rgba(225, 29, 72, 0.9);">INCIDENT</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="glass" style="padding: 1.5rem;">
+                        <h3 style="font-size: 1rem; font-weight: 700; margin-bottom: 1rem;">Unités Déployées</h3>
+                        <div style="display: flex; flex-direction: column; gap: 0.5rem;">
+                            <div style="display: flex; flex-direction: column; padding: 0.8rem; background: rgba(255,255,255,0.05); border-radius: 8px; border-left: 3px solid var(--primary);">
+                                <strong style="font-size: 0.9rem;">Unité Alpha</strong>
+                                <span style="font-size: 0.7rem; color: var(--text-dim);">Secteur Nord - En Patrouille</span>
+                            </div>
+                            <div style="display: flex; flex-direction: column; padding: 0.8rem; background: rgba(255,255,255,0.05); border-radius: 8px; border-left: 3px solid var(--accent-yellow);">
+                                <strong style="font-size: 0.9rem;">Unité Bravo</strong>
+                                <span style="font-size: 0.7rem; color: var(--text-dim);">Secteur Centre - En Pause</span>
+                            </div>
+                            <div style="display: flex; flex-direction: column; padding: 0.8rem; background: rgba(255,255,255,0.05); border-radius: 8px; border-left: 3px solid var(--emergency-red);">
+                                <strong style="font-size: 0.9rem;">Unité Charlie</strong>
+                                <span style="font-size: 0.7rem; color: var(--text-dim);">Secteur Est - Intervention</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- View: Flotte & Véhicules -->
+            <div id="view-vehicles" class="view" style="display: none;">
+                <h2 style="font-size: 1.5rem; font-weight: 900; margin-bottom: 1rem; color: var(--primary);">Gestion de la Flotte</h2>
+                <div class="kpi-grid" style="margin-bottom: 1.5rem;">
+                    <div class="kpi-card glass">
+                        <p class="kpi-label">Véhicules Déployés</p>
+                        <h3>12<span style="font-size: 1rem; color: var(--text-dim);">/15</span></h3>
+                    </div>
+                    <div class="kpi-card glass">
+                        <p class="kpi-label">Niveau Carburant Moyen</p>
+                        <h3 style="color: var(--accent-yellow);">65%</h3>
+                    </div>
+                    <div class="kpi-card glass">
+                        <p class="kpi-label">Maintenance Requise</p>
+                        <h3 style="color: var(--emergency-red);">2</h3>
+                    </div>
+                </div>
+                <div class="glass" style="padding: 1.5rem;">
+                    <table style="width: 100%; border-collapse: collapse; font-size: 0.9rem;">
+                        <thead style="border-bottom: 1px solid rgba(255,255,255,0.1); color: var(--text-dim);">
+                            <tr>
+                                <th style="text-align: left; padding: 1rem;">ID Véhicule</th>
+                                <th style="text-align: left; padding: 1rem;">Statut</th>
+                                <th style="text-align: left; padding: 1rem;">Assignation</th>
+                                <th style="text-align: left; padding: 1rem;">Carburant</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr style="border-bottom: 1px solid rgba(255,255,255,0.05);">
+                                <td style="padding: 1rem; font-weight: 700;">V-741-AK</td>
+                                <td style="padding: 1rem;"><span class="badge badge-active">En Patrouille</span></td>
+                                <td style="padding: 1rem;">Secteur Nord (Unité Alpha)</td>
+                                <td style="padding: 1rem;">78%</td>
+                            </tr>
+                            <tr style="border-bottom: 1px solid rgba(255,255,255,0.05);">
+                                <td style="padding: 1rem; font-weight: 700;">V-822-BB</td>
+                                <td style="padding: 1rem;"><span class="badge" style="background: rgba(225,29,72,0.2); color: var(--emergency-red);">Maintenance</span></td>
+                                <td style="padding: 1rem;">Garage Central</td>
+                                <td style="padding: 1rem;">10%</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- View: Surveillance CCTV -->
+            <div id="view-cctv" class="view" style="display: none;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                    <h2 style="font-size: 1.5rem; font-weight: 900; color: var(--primary);">Réseau CCTV & Analyse IA</h2>
+                    <button class="btn btn-primary" style="font-size: 0.8rem;" onclick="agency.simulateCCTVGlitch()">
+                        <span class="material-symbols-outlined" style="vertical-align: middle; font-size: 1rem;">troubleshoot</span> Lancer Scan IA
+                    </button>
+                </div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                    <div class="cctv-feed glass" id="cctv-1">
+                        <div class="cctv-overlay">
+                            <span>CAM-01 [ENTRÉE PRINCIPALE]</span>
+                            <span class="rec-indicator">REC</span>
+                        </div>
+                        <div class="cctv-content">SIGNAL STABLE</div>
+                    </div>
+                    <div class="cctv-feed glass" id="cctv-2">
+                        <div class="cctv-overlay">
+                            <span>CAM-02 [PARKING SUD]</span>
+                            <span class="rec-indicator">REC</span>
+                        </div>
+                        <div class="cctv-content">ANOMALIE DÉTECTÉE</div>
+                    </div>
+                    <div class="cctv-feed glass" id="cctv-3">
+                        <div class="cctv-overlay">
+                            <span>CAM-03 [ZONE SÉCURISÉE]</span>
+                            <span class="rec-indicator">REC</span>
+                        </div>
+                        <div class="cctv-content">SIGNAL STABLE</div>
+                    </div>
+                    <div class="cctv-feed glass" id="cctv-4">
+                        <div class="cctv-overlay">
+                            <span>CAM-04 [PÉRIMÈTRE EXT.]</span>
+                            <span style="color: var(--emergency-red);">OFFLINE</span>
+                        </div>
+                        <div class="cctv-content noise">PERTE DE SIGNAL</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- View: Accès Biométrique -->
+            <div id="view-biometrics" class="view" style="display: none;">
+                <h2 style="font-size: 1.5rem; font-weight: 900; margin-bottom: 1rem; color: var(--primary);">Scanner Biométrique</h2>
+                <div style="display: flex; justify-content: center; align-items: center; min-height: 400px;" class="glass">
+                    <div class="scanner-container">
+                        <div class="fingerprint-icon">
+                            <span class="material-symbols-outlined" style="font-size: 8rem; color: rgba(255,255,255,0.1);">fingerprint</span>
+                            <div class="scan-line" id="scanLine"></div>
+                        </div>
+                        <h3 id="scanStatus" style="margin-top: 2rem; color: var(--text-dim); text-align: center;">En attente d'identification...</h3>
+                        <div style="text-align: center; margin-top: 1rem;">
+                            <button class="btn btn-primary" onclick="agency.simulateBiometricScan()">Simuler Scan Agent</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- View: Finances / DAF -->
+            <div id="view-daf" class="view" style="display: none;">
+                <h2 style="font-size: 1.5rem; font-weight: 900; margin-bottom: 1rem; color: var(--primary);">Direction Financière (DAF)</h2>
+                <div class="kpi-grid">
+                    <div class="kpi-card glass">
+                        <p class="kpi-label">Factures Impayées</p>
+                        <h3 style="color: var(--emergency-red);">1.2M</h3>
+                        <p style="font-size: 0.7rem; color: var(--text-dim);">4 clients en retard</p>
+                    </div>
+                    <div class="kpi-card glass">
+                        <p class="kpi-label">Masse Salariale Estimée</p>
+                        <h3>8.5M</h3>
+                        <p style="font-size: 0.7rem; color: var(--text-dim);">Mois en cours</p>
+                    </div>
+                    <div class="kpi-card glass">
+                        <p class="kpi-label">Fonds de Roulement</p>
+                        <h3 style="color: var(--primary);">Stable</h3>
+                    </div>
+                </div>
+                <div style="display: grid; grid-template-columns: 1fr 2fr; gap: 1.5rem; margin-top: 1.5rem;">
+                    <div class="glass" style="padding: 1.5rem;">
+                        <h3 style="font-size: 1rem; font-weight: 700; margin-bottom: 1rem;">Actions Financières</h3>
+                        <div style="display: flex; flex-direction: column; gap: 1rem;">
+                            <button class="btn glass" style="width: 100%;"><span class="material-symbols-outlined" style="vertical-align: middle;">receipt_long</span> Éditer Factures</button>
+                            <button class="btn glass" style="width: 100%;"><span class="material-symbols-outlined" style="vertical-align: middle;">payments</span> Lancer la Paie</button>
+                            <button class="btn glass" style="width: 100%;"><span class="material-symbols-outlined" style="vertical-align: middle;">trending_up</span> Bilan Mensuel</button>
+                        </div>
+                    </div>
+                    <div class="glass" style="padding: 1.5rem;">
+                        <h3 style="font-size: 1rem; font-weight: 700; margin-bottom: 1rem;">Flux de Trésorerie (Mensuel)</h3>
+                        <canvas id="dafChart" height="120"></canvas>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Member Modal -->
+    <div class="modal-overlay" id="memberModal">
+        <div class="modal-content glass">
+            <h2 style="font-size: 1.5rem; font-weight: 900; margin-bottom: 1.5rem;">Nommer un Responsable</h2>
+            <form id="addMemberForm">
+                <div class="form-group">
+                    <label>Nom Complet</label>
+                    <input type="text" id="memberName" placeholder="Ex: Jean Dupont" required>
+                </div>
+                <div class="form-group">
+                    <label>Rôle Attribué</label>
+                    <select id="memberRole" required>
+                        <option value="DG">DG (Directeur Général)</option>
+                        <option value="DAF">DAF (Directeur Administratif et Financier)</option>
+                        <option value="DO">DO (Directeur des Opérations)</option>
+                        <option value="DEX">DEX (Directeur d'Exploitation)</option>
+                        <option value="DT">DT (Directeur Technique)</option>
+                        <option value="Assistant">Assistant de Direction</option>
+                        <option value="DRH">DRH (Ressources Humaines)</option>
+                        <option value="Logistique">Logistique</option>
+                        <option value="Store">Magasinier</option>
+                        <option value="Controller">Contrôleur</option>
+                    </select>
+                </div>
+                <div style="display: flex; justify-content: flex-end; gap: 1rem; margin-top: 2rem;">
+                    <button type="button" class="btn glass" onclick="closeMemberModal()">Annuler</button>
+                    <button type="submit" class="btn btn-primary">Enregistrer le Responsable</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Agent Modal (HR) -->
+    <div class="modal-overlay" id="agentModal">
+        <div class="modal-content glass">
+            <h2 style="font-size: 1.5rem; font-weight: 900; margin-bottom: 1.5rem;">Recruter un Agent</h2>
+            <form id="addAgentForm">
+                <div class="form-group">
+                    <label>Nom Complet de l'Agent</label>
+                    <input type="text" id="agentName" placeholder="Ex: Alioune Cissé" required>
+                </div>
+                <div class="form-group">
+                    <label>Poste / Affectation</label>
+                    <select id="agentRole" required>
+                        <option value="Agent de Patrouille">Agent de Patrouille</option>
+                        <option value="Garde Rapprochée">Garde Rapprochée</option>
+                        <option value="Surveillance Site">Surveillance Site (Poste Fixe)</option>
+                        <option value="Chauffeur VIP">Chauffeur VIP</option>
+                    </select>
+                </div>
+                <div style="display: flex; justify-content: flex-end; gap: 1rem; margin-top: 2rem;">
+                    <button type="button" class="btn glass" onclick="agency.closeAgentModal()">Annuler</button>
+                    <button type="submit" class="btn btn-primary">Enregistrer l'Agent</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Notification Center -->
+    <div id="notificationCenter" class="notification-container"></div>
+
+    <!-- Hidden PDF Report Template -->
+    <div id="pdfReportTemplate" style="display: none;">
+        <div id="pdfContent" style="padding: 40px; background: white; color: black; font-family: 'Arial', sans-serif; width: 800px;">
+            <div style="border-bottom: 2px solid #2d8b44; padding-bottom: 20px; margin-bottom: 30px; display: flex; justify-content: space-between; align-items: flex-end;">
+                <div>
+                    <h1 style="color: #2d8b44; margin: 0; font-size: 24px; text-transform: uppercase;" id="pdfAgencyName">NOM AGENCE</h1>
+                    <p style="margin: 5px 0 0 0; font-size: 12px; color: #555;">Département des Opérations & Sécurité</p>
+                </div>
+                <div style="text-align: right; font-size: 12px;">
+                    <strong>Date :</strong> <span id="pdfDate">--</span><br>
+                    <strong>Réf :</strong> REP-OP-<span id="pdfRef">--</span>
+                </div>
+            </div>
+
+            <h2 style="text-align: center; margin-bottom: 30px; font-size: 18px; text-decoration: underline;">RAPPORT DE GARDE ET D'INTERVENTION</h2>
+
+            <div style="margin-bottom: 30px;">
+                <h3 style="background: #eee; padding: 10px; font-size: 14px; margin-bottom: 15px;">1. SYNTHÈSE OPÉRATIONNELLE</h3>
+                <table style="width: 100%; border-collapse: collapse; font-size: 12px;">
+                    <tr>
+                        <td style="border: 1px solid #ccc; padding: 8px; width: 30%;"><strong>Unités Déployées :</strong></td>
+                        <td style="border: 1px solid #ccc; padding: 8px;" id="pdfUnits">12 Patrouilles actives</td>
+                    </tr>
+                    <tr>
+                        <td style="border: 1px solid #ccc; padding: 8px;"><strong>Incidents Signalés :</strong></td>
+                        <td style="border: 1px solid #ccc; padding: 8px;">02 (Statut: Résolu)</td>
+                    </tr>
+                    <tr>
+                        <td style="border: 1px solid #ccc; padding: 8px;"><strong>Véhicules Engagés :</strong></td>
+                        <td style="border: 1px solid #ccc; padding: 8px;">04 (RAS)</td>
+                    </tr>
+                </table>
+            </div>
+
+            <div style="margin-bottom: 30px;">
+                <h3 style="background: #eee; padding: 10px; font-size: 14px; margin-bottom: 15px;">2. CHRONOLOGIE DES ÉVÉNEMENTS</h3>
+                <ul style="font-size: 12px; line-height: 1.6; padding-left: 20px;">
+                    <li><strong>08h00 :</strong> Prise de service générale et briefing des équipes. RAS.</li>
+                    <li><strong>11h24 :</strong> Pointage régulier unité Alpha - Secteur Nord. RAS.</li>
+                    <li><strong>14h15 :</strong> Déclenchement alarme intrusion site "Banque Centrale". Intervention rapide unité Charlie. Fausse alerte (erreur manipulation).</li>
+                    <li><strong>17h30 :</strong> Fin de patrouille et relève des postes fixes.</li>
+                </ul>
+            </div>
+
+            <div style="margin-top: 50px; display: flex; justify-content: space-between;">
+                <div style="text-align: center; font-size: 12px;">
+                    <strong>Le Chef de Poste</strong><br><br><br>
+                    <em>Signature</em>
+                </div>
+                <div style="text-align: center; font-size: 12px;">
+                    <strong>La Direction des Opérations</strong><br><br><br>
+                    <em id="pdfDirector">Directeur / DO</em>
+                </div>
+            </div>
+            
+            <div style="margin-top: 40px; border-top: 1px solid #ccc; padding-top: 10px; text-align: center; font-size: 10px; color: #777;">
+                Document généré automatiquement par TODJOM Security System - L'altération de ce rapport est strictement interdite.
+            </div>
+        </div>
+    </div>
+
+    <!-- Chat Widget -->
+    <div class="chat-widget">
+        <button class="chat-toggle" onclick="agency.toggleChat()" id="chatToggleBtn">
+            <span class="material-symbols-outlined">chat</span>
+        </button>
+        <div class="chat-panel" id="chatPanel">
+            <div class="chat-header">
+                <strong><span class="material-symbols-outlined" style="vertical-align: middle; margin-right: 5px;">forum</span> COM-SEC Interne</strong>
+                <span style="font-size: 0.8rem; color: var(--primary);">En ligne</span>
+            </div>
+            <div class="chat-messages" id="chatMessages">
+                <!-- Messages will appear here -->
+            </div>
+            <div class="chat-input-area">
+                <input type="text" id="chatInput" class="chat-input" placeholder="Message aux départements..." onkeypress="if(event.key === 'Enter') agency.sendChatMessage()">
+                <button class="chat-send-btn" onclick="agency.sendChatMessage()">
+                    <span class="material-symbols-outlined">send</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Socket.io Client -->
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="agency.js"></script>
+</body>
+</html>
